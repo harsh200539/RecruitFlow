@@ -7,7 +7,6 @@ import {
   CalendarDays,
   Shield,
   ArrowUpRight,
-  UserPlus,
   CheckCircle2,
   ArrowLeft,
   FileText,
@@ -147,9 +146,9 @@ function Dashboard() {
   return (
     <>
       <Heading
-        eyebrow="THE BIG PICTURE"
-        title={`Good morning, ${user?.name.split(' ')[0]}`}
-        subtitle="A clear view of your people, your pipeline, and what’s next."
+        eyebrow="RECRUITMENT OVERVIEW"
+        title="Hiring desk"
+        subtitle="Review your candidates, open roles, and next interviews."
         action={
           <Link className="primary" to="/candidates">
             View candidates <ArrowUpRight size={17} />
@@ -161,37 +160,33 @@ function Dashboard() {
           {
             label: 'Total candidates',
             value: d.candidates,
-            note: 'People with possibilities',
+            note: 'In your view',
             icon: <Users size={18} />,
           },
           {
             label: 'Open positions',
             value: d.openJobs,
-            note: 'Opportunities waiting',
+            note: 'Currently open',
             icon: <Briefcase size={18} />,
           },
           {
             label: 'Scheduled interviews',
             value: d.interviews,
-            note: 'The next conversation',
+            note: 'Interview calendar',
             icon: <CalendarDays size={18} />,
           },
           {
             label: 'Successful placements',
             value: d.placements,
-            note: 'A new chapter started',
+            note: 'Confirmed placements',
             icon: <CheckCircle2 size={18} />,
           },
         ]}
       />
-      <div className="hero-strip">
-        <div>
-          <span className="eyebrow">PEOPLE FIRST, ALWAYS</span>
-          <h2>Great teams start with a conversation.</h2>
-          <p>Keep your pipeline moving with thoughtful follow-ups.</p>
-        </div>
-        <UserPlus size={50} strokeWidth={1} />
-      </div>
+      <section className="scope-strip" aria-label="Workspace access">
+        <Shield size={22} aria-hidden="true" />
+        <div><strong>{user?.role === 'HIRING_MANAGER' ? 'Assigned hiring records' : 'Your workspace scope'}</strong><p>{user?.role === 'HIRING_MANAGER' ? 'This overview shows records associated with the jobs assigned to you.' : 'Your signed-in role determines which hiring records you can access.'}</p></div>
+      </section>
       <div className="dashboard-grid">
         <section className="panel">
           <div className="panel-header">
@@ -235,14 +230,14 @@ function Dashboard() {
               </Link>
             ))
           ) : (
-            <Empty title="A little breathing room" text="No upcoming interviews scheduled." />
+            <Empty title="No upcoming interviews" text="No upcoming interviews scheduled." />
           )}
         </section>
       </div>
       <section className="panel">
         <div className="panel-header">
           <h2>Recent activity</h2>
-          <span>Your workspace, in motion</span>
+          <span>Latest changes</span>
         </div>
         {d.activities.map((a: Row) => (
           <div className="timeline" key={a.id}>
@@ -274,9 +269,9 @@ function Candidates() {
   return (
     <>
       <Heading
-        eyebrow="YOUR TALENT NETWORK"
-        title="People, with potential"
-        subtitle="Find the right person. Make the right connection."
+        eyebrow="TALENT PIPELINE"
+        title="Candidates"
+        subtitle={user?.role === 'HIRING_MANAGER' ? 'Review candidates associated with your assigned jobs.' : 'Search candidate records and track their hiring stage.'}
         action={
           user?.role !== 'HIRING_MANAGER' && (
             <AddButton onClick={() => setCreate(true)}>Add candidate</AddButton>
@@ -302,7 +297,7 @@ function Candidates() {
         >
           <option value="">All stages</option>
           {stageList.map((s) => (
-            <option key={s}>{s}</option>
+            <option key={s} value={s}>{s[0] + s.slice(1).toLowerCase()}</option>
           ))}
         </select>
         <input
@@ -322,7 +317,7 @@ function Candidates() {
         <ErrorState error={q.error} retry={q.refetch} />
       ) : q.data.items.length ? (
         <>
-          <div className="table-wrap">
+          <div className="table-wrap candidates-table" tabIndex={0} role="region" aria-label="Candidate results">
             <table>
               <thead>
                 <tr>
@@ -342,7 +337,7 @@ function Candidates() {
                         <span className="avatar">{c.name[0]}</span>
                         <div>
                           <strong>{c.name}</strong>
-                          <small>{c.email}</small>
+                          <small>{c.email}</small><small className="candidate-mobile-meta">{c.location} · {c.experience} years</small>
                         </div>
                       </Link>
                     </td>
@@ -371,7 +366,7 @@ function Candidates() {
           <Pager page={page} total={q.data.total} onChange={setPage} />
         </>
       ) : (
-        <Empty />
+        <Empty title="No candidates found" text="Try adjusting your search or filters." />
       )}
       {create && (
         <RecordForm

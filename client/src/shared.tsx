@@ -11,7 +11,6 @@ import { Link, NavLink, Navigate, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import axios from 'axios';
 import {
-  ArrowUpRight,
   ChevronLeft,
   ChevronRight,
   LogOut,
@@ -131,12 +130,10 @@ export function Login() {
           <Layers size={26} /> RecruitFlow
         </Link>
         <div>
-          <span className="eyebrow">MADE FOR REAL WORK</span>
-          <h1>Better people. Better placements.</h1>
+          <span className="eyebrow">RECRUITMENT WORKSPACE</span>
+          <h1>A clearer hiring pipeline.</h1>
           <p>
-            One thoughtful workspace.
-            <br />
-            Everything you need to move forward.
+            Track candidates, coordinate interviews, and give each teammate access to the records they need.
           </p>
           <div className="login-orbit">
             <div />
@@ -147,8 +144,8 @@ export function Login() {
         <small>Designed & built by Harshvardhan Patil</small>
       </section>
       <section className="login-form">
-        <span className="eyebrow">WELCOME TO RecruitFlow</span>
-        <h2>{mode ? 'Your next chapter starts here.' : 'Let’s get back to work.'}</h2>
+        <span className="eyebrow">YOUR ACCOUNT</span>
+        <h2>{mode ? 'Create an account' : 'Sign in to RecruitFlow'}</h2>
         <p className="muted">
           {mode ? 'Create your account to get started.' : 'Sign in to your workspace.'}
         </p>
@@ -223,12 +220,13 @@ export function Shell({
   const [open, setOpen] = useState(false);
   return (
     <div className="shell">
-      <aside className={'sidebar ' + (open ? 'open' : '')}>
+      {open && <button className="nav-dismiss" type="button" aria-label="Close navigation" onClick={() => setOpen(false)} />}
+      <aside id="workspace-navigation" className={'sidebar ' + (open ? 'open' : '')} onKeyDown={(event) => { if(event.key === 'Escape') setOpen(false); }}>
         <Link to="/" className="brand">
           <Layers size={25} /> RecruitFlow
         </Link>
         <div className="workspace-label">
-          YOUR WORKSPACE <span>01</span>
+          RECRUITMENT
         </div>
         <nav>
           {nav
@@ -241,15 +239,6 @@ export function Shell({
             ))}
         </nav>
         <div className="sidebar-bottom">
-          <div className="sidebar-note">
-            <span className="eyebrow">A LITTLE MOMENTUM</span>
-            <p>
-              Big things happen,
-              <br />
-              one good day at a time.
-            </p>
-            <ArrowUpRight size={26} />
-          </div>
           <div className="account">
             <div className="avatar">{user?.name.slice(0, 1)}</div>
             <div>
@@ -267,13 +256,15 @@ export function Shell({
           <button
             className="mobile-toggle"
             aria-label="Toggle navigation"
+            aria-expanded={open}
+            aria-controls="workspace-navigation"
             onClick={() => setOpen(!open)}
           >
             <Menu />
           </button>
-          <span>Better people. Better placements.</span>
+          <span>Hiring workspace</span>
           <span className="topbar-end">
-            <i /> Workspace online <div className="avatar small">{user?.name.slice(0, 1)}</div>
+            <span className="access-indicator">{user?.role.replaceAll('_', ' ').toLowerCase()}</span><div className="avatar small" aria-hidden="true">{user?.name.slice(0, 1)}</div>
           </span>
         </header>
         <main className="content">{children}</main>
